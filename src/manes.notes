@@ -1,0 +1,1859 @@
+# Notas de Manes. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x8000 0x8010 cabecera "AB" y la direccion de INIT, 0x8010
+D 0x8062 0x806A registros_del_video Los ocho, para SCREEN 2 con sprites de 16 x 16
+D 0x82F0 0x82F5 resto_suelto_1 LD A,4; LD D,A; RET. No se llega nunca
+D 0x8AA1 0x8AC1 resto_suelto_2
+D 0x8AC1 0x8AD9 tonos Doce notas; las octavas, dividiendo por dos
+D 0x8C33 0x8C4B perseguidores_al_empezar Los tres del piso 4: columna, fila y direccion
+D 0x8C9E 0x8C9F resto_suelto_3 Un RET
+D 0x8D96 0x8DAD division_sin_usar Una rutina de dividir que no llama nadie
+D 0x8E50 0x8E57 resto_suelto_4 Escribe un caracter y guarda A. No la llama nadie
+D 0x8E57 0x8E97 rotulo_MANES De 64 x 8 puntos: cada punto, un ladrillo
+D 0x8E97 0x8F77 pantalla_del_titulo Copyright, puntos, record y "PUSH SPACE KEY"
+D 0x8F77 0x9037 marcador Los 24 renglones de la derecha, de ocho caracteres
+D 0x9037 0x9040 letrero_READY
+D 0x9040 0x9049 letrero_FLOOR
+D 0x9049 0x9052 letrero_GAME_OVER
+D 0x91E3 0x91E7 resto_suelto_5 Lee los pisos pasados. No la llama nadie
+D 0x96CC 0x9724 cruces_del_agua 22 sitios: fila, columna y por donde se puede ir, en dos juegos
+D 0x9962 0x996E tapones Tres parejas de sitios del piso 2, fila y columna: se usa una
+D 0x9C62 0x9E62 agua_en_movimiento Cuatro posturas de 128 bytes
+D 0xA057 0xA817 dibujos_de_los_sprites El hombre y los bichos
+D 0xA817 0xAF43 piezas 51 de 6 x 6 caracteres
+D 0xAF43 0xB1B3 planos Cuatro, de 12 x 13 piezas
+D 0xB1B3 0xB803 dibujos_de_los_caracteres Para toda la pantalla
+D 0xB803 0xBCAA colores_de_los_caracteres
+D 0xBCAA 0xBCE0 colores_de_las_letras
+D 0xBCE0 0xBD74 musica_del_piso_2
+D 0xBD74 0xBDA8 musica_del_piso_3
+D 0xBDA8 0xBE16 musica_del_piso_4
+D 0xBE16 0xBF05 musica_del_titulo Tres voces
+D 0xBF05 0xBF54 musica_del_piso_1
+D 0xBF54 0xBF59 ruido_de_andar De lado
+D 0xBF59 0xBF63 ruido_de_la_escalera
+D 0xBF63 0xBF76 ruido_de_caer
+D 0xBF76 0xBF95 musica_de_morir
+D 0xBF95 0xBFC1 musica_de_piso_hecho Dos voces
+D 0xBFC1 0xBFED ruido_del_salto
+D 0xBFED 0xC000 ruido_del_hielo
+B 0x8010 ===== EL JUEGO, DE PRINCIPIO A FIN =====
+L 0x8010 inicio
+L 0x801A juega_el_piso monta el mapa y va al que toca
+C 0x801A De 12 por 13 piezas, de 6 por 6 caracteres
+C 0x801D cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x8020 cual de los cuatro
+C 0x8022 que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x8025 las escaleras
+C 0x802A el agua
+C 0x802F el hielo
+C 0x8034 la lava
+L 0x803A espera HL vueltas
+C 0x803D HL vueltas
+L 0x8040 arranque
+C 0x8043 que no se vea pintar
+C 0x8046 Cuelga la interrupcion
+C 0x8049 y ahora si, se ve
+L 0x804E pon_los_registros_del_video
+C 0x8050 registros del video
+L 0x8053 pon_los_registros_del_video_p1
+C 0x805E los ocho
+L 0x806A partida_nueva
+C 0x806A los puntos
+C 0x806D los puntos
+C 0x8071 los puntos
+C 0x8072 toda la memoria del juego, a cero
+C 0x8075 3199 bytes
+C 0x8077 que no se vea pintar
+C 0x807D ni hombre ni bichos
+C 0x8080 En los tres tercios, con sus colores
+C 0x8089 un tercio de la pantalla
+C 0x8092 bichos, balsas y salto, a cero
+C 0x8095 si
+C 0x8097 FFh, se acabo la partida
+L 0x809D ha_muerto
+C 0x809D los hombres que le quedan
+C 0x80A0 ¿le quedan hombres?
+C 0x80A3 un hombre menos
+C 0x80A4 los hombres que le quedan
+L 0x80AA se_acabo_la_partida
+C 0x80AA letrero GAME OVER
+C 0x80AD HL, nueve letras
+C 0x80B0 si
+C 0x80B2 FFh, se acabo la partida
+C 0x80B5 los puntos
+C 0x80B8 el record
+C 0x80BC es mas que el record?
+C 0x80C1 los puntos
+C 0x80C4 el record
+L 0x80C9 piso_hecho
+C 0x80C9 cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x80CD cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x80D2 una vuelta entera?
+C 0x80D4 La que sobra se suma a los puntos
+C 0x80D6 las vueltas completas a los cuatro pisos. Solo la mira el agua
+C 0x80D9 mas dificil
+C 0x80DA las vueltas completas a los cuatro pisos. Solo la mira el agua
+L 0x80DD suma_la_energia La que sobra se suma a los puntos
+C 0x80DD la energia que le queda en este piso
+C 0x80E0 HL, y los pinta
+C 0x80E3 Hasta que acaba
+C 0x80E6 empieza en 2
+C 0x80E8 la fila del hombre en el mapa, de 0 a 77
+C 0x80EB "FLOOR" y su numero
+L 0x80F0 desde_la_portada
+C 0x80F0 bichos, balsas y salto, a cero
+C 0x80F3 a cero
+C 0x80F4 cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x80F7 que no se vea pintar
+C 0x80FA cuatro hombres
+C 0x80FC los hombres que le quedan
+C 0x80FF FFh, se acabo la partida
+L 0x8106 empieza_arriba
+C 0x8106 arriba a la derecha
+C 0x8108 la columna del hombre en el mapa, de 0 a 71
+C 0x810B empieza en 2
+C 0x810D la fila del hombre en el mapa, de 0 a 77
+C 0x8110 letrero READY
+C 0x8113 FFh, se acabo la partida
+C 0x8116 ¿sin empezar?
+C 0x8117 HL, nueve letras
+L 0x811A prepara_el_piso
+C 0x811A bichos, balsas y salto, a cero
+C 0x811D empieza en 1
+C 0x811F lo que falta para mover al primer bicho, o los carambanos
+C 0x8122 lo que falta para mover al segundo
+C 0x8125 lo que falta para mover al tercero
+C 0x8128 lo que falta para mover al hombre
+C 0x812B empieza en 240
+C 0x812D no lo lee nadie
+C 0x8130 a cero
+C 0x8131 1, que no suenen los pasos
+C 0x8134 empieza en 16
+C 0x8136 debajo: 0, paso; lo demas, no
+C 0x8139 marcador
+C 0x813C 24 renglones
+L 0x8141 otro_renglon_del_marcador
+C 0x8145 HL, de donde; DE, a donde en la pantalla; y pasa al siguiente
+C 0x814B 3.000 de energia, que se ven como 30.000
+C 0x814E la energia que le queda en este piso
+C 0x8157 HL, y los pinta
+C 0x815A y ahora si, se ve
+C 0x8160 monta el mapa y va al que toca
+L 0x8163 borra_el_mapa
+C 0x8163 el mapa, 72 por 78
+C 0x8170 6993 bytes
+L 0x8173 borra_la_partida
+C 0x8173 los puntos
+C 0x8176 los puntos
+C 0x817C a cero
+C 0x817D cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x8180 127 bytes
+L 0x8183 borra_lo_del_piso
+C 0x818C a cero
+C 0x8190 2303 bytes
+L 0x8193 letrero_en_el_centro HL, nueve letras
+C 0x8194 las tres voces
+C 0x8196 A, que voces
+C 0x8199 el dibujo del sprite 0
+C 0x81AE ni hombre ni bichos
+C 0x81B1 y ahora si, se ve
+L 0x81B6 espera_larga
+L 0x81B9 espera_un_poco
+C 0x81B9 hasta cero
+L 0x81C1 letrero_del_piso "FLOOR" y su numero
+C 0x81C1 cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x81C4 cual de los cuatro
+C 0x81C6 de numero a cifra
+C 0x81C8 la cifra del piso en ese letrero
+C 0x81CB la cifra del piso en ese letrero
+C 0x81CC el letrero de listo
+C 0x81CF HL, nueve letras
+L 0x81D3 copia_un_renglon HL, de donde; DE, a donde en la pantalla; y pasa al siguiente
+C 0x81DB los ocho siguientes
+C 0x81DE y un renglon mas abajo
+L 0x81E6 portada
+C 0x81E6 si
+C 0x81E8 FFh, se acabo la partida
+C 0x81EB el dibujo del sprite 0
+C 0x81F5 rotulo MANES
+C 0x81F8 el dibujo del sprite 0
+C 0x81FB 64 bytes: 8 renglones de 64 puntos
+L 0x81FD ocho_puntos_del_rotulo
+C 0x8200 A, los puntos
+C 0x8210 pantalla del titulo
+C 0x8219 los puntos
+C 0x821F Cinco cifras, sin ceros a la izquierda quitados
+C 0x8222 el dibujo del sprite 18
+C 0x822A el record
+C 0x8230 Cinco cifras, sin ceros a la izquierda quitados
+C 0x8233 el dibujo del sprite 20
+C 0x823B y ahora si, se ve
+C 0x8241 los puntos
+L 0x8247 espera_el_boton
+C 0x8247 El espacio o el del mando: A, si esta apretado
+C 0x824D a cero
+C 0x824E FFh, se acabo la partida
+C 0x8251 las tres voces
+C 0x8253 A, que voces
+C 0x8259 el letrero de listo
+C 0x825C letrero FLOOR
+C 0x825F 13 bytes
+L 0x8262 pinta_ocho_ladrillos A, los puntos
+L 0x8265 otro_ladrillo
+C 0x826D ocho puntos
+L 0x8270 ladrillo_o_hueco
+C 0x8270 los bits altos, abajo
+L 0x827A ladrillo
+L 0x8282 toca_la_musica_del_titulo
+C 0x828B donde va la musica: voz A
+C 0x828E donde va la musica: voz B
+C 0x8292 donde va la musica: voz C
+C 0x8296 donde va la musica: voz A
+C 0x8299 donde va la musica: voz B
+C 0x829C donde va la musica: voz C
+C 0x829F las tres voces
+C 0x82A1 HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x82A5 toca_la_musica_del_piso
+C 0x82A5 las voces B y C
+C 0x82A7 A, que voces
+C 0x82AA cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x82AD cual de los cuatro
+L 0x82BC musica_1
+L 0x82C4 musica_2
+L 0x82CC musica_3
+L 0x82D4 musica_4
+L 0x82DC dos_voces
+C 0x82DC donde va la musica: voz B
+C 0x82E0 donde va la musica: voz C
+C 0x82E4 donde va la musica: voz B
+C 0x82E7 donde va la musica: voz C
+C 0x82EA las voces B y C
+C 0x82EC HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x82F5 musica_y_espera Hasta que acaba
+C 0x82F5 las tres voces
+C 0x82F7 A, que voces
+C 0x8300 donde va la musica: voz A
+C 0x8303 donde va la musica: voz B
+C 0x8307 donde va la musica: voz A
+C 0x830A donde va la musica: voz B
+C 0x830D las voces A y B
+C 0x830F HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x8312 espera_a_la_musica
+L 0x831A carga_los_caracteres En los tres tercios, con sus colores
+L 0x831F otro_tercio
+C 0x8323 un tercio de la pantalla
+C 0x832E el tercio siguiente
+L 0x8338 otro_tercio_de_colores
+C 0x8345 a partir del caracter 94h: las letras
+L 0x834E color_de_las_letras
+C 0x8351 un color para todo el caracter
+C 0x835C al siguiente
+B 0x836C ===== EL HOMBRE =====
+L 0x836C pinta_al_hombre y centra la pantalla en el
+C 0x836C la columna del hombre en el mapa, de 0 a 71
+C 0x836F once columnas a su izquierda
+C 0x8371 la columna del mapa donde empieza la pantalla
+C 0x8374 la columna del hombre en el mapa, de 0 a 71
+C 0x837B a cero
+C 0x837C la columna del mapa donde empieza la pantalla
+L 0x8381 tope_de_la_derecha
+C 0x8385 empieza en 48
+C 0x8387 la columna del mapa donde empieza la pantalla
+L 0x838A y_la_fila
+C 0x838A la fila del hombre en el mapa, de 0 a 77
+C 0x838D once filas por encima
+C 0x838F la fila del mapa donde empieza la pantalla
+C 0x8392 la fila del hombre en el mapa, de 0 a 77
+C 0x8399 a cero
+C 0x839A la fila del mapa donde empieza la pantalla
+C 0x839D Dos de 16 x 16, uno encima del otro: el blanco y el rojo
+L 0x839F tope_de_abajo
+C 0x83A1 Dos de 16 x 16, uno encima del otro: el blanco y el rojo
+C 0x83A3 empieza en 54
+C 0x83A5 la fila del mapa donde empieza la pantalla
+L 0x83A8 pon_los_sprites Dos de 16 x 16, uno encima del otro: el blanco y el rojo
+C 0x83A8 la columna del mapa donde empieza la pantalla
+C 0x83AC la columna del hombre en el mapa, de 0 a 71
+C 0x83B0 por ocho: de caracteres a puntos
+C 0x83B7 el dibujo del sprite 24
+C 0x83C7 la fila del mapa donde empieza la pantalla
+C 0x83CB la fila del hombre en el mapa, de 0 a 77
+C 0x83CF por ocho: de caracteres a puntos
+C 0x83D6 el dibujo del sprite 24
+C 0x83E6 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x83E9 ¿muriendo?
+C 0x83ED cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x83F4 que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x83F7 ¿quieto en el hielo?
+L 0x83FB dibujos_de_siempre
+C 0x83FB su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x83FE ¿hacia arriba?
+L 0x8402 dibujo_por_su_postura
+C 0x8405 cual de los dos pasos
+C 0x840A por ocho: de caracteres a puntos
+L 0x8412 dibujos_del_agua_y_la_lava
+C 0x8412 lo que le queda de salto
+C 0x8415 ¿esta saltando?
+C 0x8418 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x841E cual de los dos pasos
+C 0x8422 por ocho: de caracteres a puntos
+L 0x842B apunta_el_dibujo
+C 0x842B el dibujo del sprite 24
+C 0x843E el dibujo del sprite 24
+L 0x8451 dibujo_del_salto
+C 0x8451 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x8456 por ocho: de caracteres a puntos
+L 0x845F dibujo_resbalando
+C 0x8461 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x8466 por ocho: de caracteres a puntos
+L 0x846F pinta_a_un_perseguidor A, cual
+C 0x8471 el primero
+L 0x847B el_tercero
+C 0x847B el tercer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x847F el dibujo del sprite 26
+L 0x8484 el_segundo
+C 0x8484 el segundo bicho: columna, fila, hacia donde, si esta, su paso
+C 0x8488 el dibujo del sprite 27
+L 0x848D el_primero
+C 0x848D el primer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x8491 el dibujo del sprite 26
+L 0x8494 si_se_ve_en_la_pantalla
+C 0x8496 el bicho: su paso
+C 0x849C el bicho: su paso
+C 0x849F el bicho: su columna
+C 0x84A4 la columna del mapa donde empieza la pantalla
+C 0x84AA 23 columnas
+C 0x84B0 el bicho: su fila
+C 0x84B5 la fila del mapa donde empieza la pantalla
+C 0x84C2 la fila del mapa donde empieza la pantalla
+C 0x84C6 el bicho: su fila
+C 0x84CA por ocho: de caracteres a puntos
+C 0x84D4 la columna del mapa donde empieza la pantalla
+C 0x84D8 el bicho: su columna
+C 0x84DC por ocho: de caracteres a puntos
+C 0x84E6 el bicho: hacia donde va
+C 0x84ED el bicho: su paso
+C 0x84F0 entre 2
+C 0x84FC el bicho: 
+L 0x8505 fuera_de_la_vista
+C 0x8505 fuera de la pantalla
+L 0x850B mira_la_palanca HL, donde esta en el mapa
+C 0x850E FFh, acaba de golpear una piedra
+C 0x8517 1, tiene donde pisar
+C 0x851A ¿pisa algo?
+C 0x851D cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x8520 cual de los cuatro
+C 0x852B Sin nada debajo
+L 0x852E anda_segun_la_palanca
+C 0x852E Los cursores o el mando
+C 0x8535 la fila 3 del teclado
+C 0x8537 la fila 3 del teclado: con la E apretada, muere
+C 0x853A las que no estan apretadas, a cero
+C 0x853E muere
+C 0x8540 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x8544 cambia_de_paso
+C 0x8545 cual de los dos pasos
+C 0x854B cual de los dos pasos
+C 0x854F arriba
+C 0x8555 derecha
+C 0x855A abajo
+C 0x855F izquierda
+C 0x8567 Prueba a seguir hacia donde miraba
+L 0x856A a_la_izquierda
+C 0x856A a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x856D ¿libre a la izquierda?
+C 0x8571 un muro
+C 0x8572 y el boton?
+C 0x8577 la fila del hombre en el mapa, de 0 a 77
+C 0x857B la columna del hombre en el mapa, de 0 a 71
+C 0x8580 B y C, la fila y la columna
+C 0x8583 golpeando a la izquierda
+C 0x8585 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+L 0x858A anda_a_la_izquierda
+C 0x858A la columna del hombre en el mapa, de 0 a 71
+C 0x858D ¿en el borde izquierdo?
+L 0x8592 una_columna_menos
+C 0x8593 la columna del hombre en el mapa, de 0 a 71
+C 0x8596 FFh, acaba de golpear una piedra
+C 0x859C a la izquierda
+C 0x859E su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x85A1 los pasos
+L 0x85A6 acaba_de_golpear_a_la_izquierda
+C 0x85A6 golpeando a la izquierda
+C 0x85A8 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x85AB los pasos
+C 0x85AE a cero
+C 0x85AF FFh, acaba de golpear una piedra
+L 0x85B3 mira_a_la_derecha
+C 0x85B8 Prueba a seguir hacia donde miraba
+L 0x85BB a_la_derecha
+C 0x85BB a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x85BE ¿libre a la derecha?
+C 0x85C2 un muro
+C 0x85C3 y el boton?
+C 0x85C8 la fila del hombre en el mapa, de 0 a 77
+C 0x85CC la columna del hombre en el mapa, de 0 a 71
+C 0x85D2 B y C, la fila y la columna
+C 0x85D5 golpeando a la derecha
+C 0x85D7 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+L 0x85DC anda_a_la_derecha
+C 0x85DC la columna del hombre en el mapa, de 0 a 71
+C 0x85DF ¿cerca del derecho?
+L 0x85E6 una_columna_mas
+C 0x85E7 la columna del hombre en el mapa, de 0 a 71
+C 0x85EA FFh, acaba de golpear una piedra
+C 0x85F0 a la derecha
+C 0x85F2 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x85F5 los pasos
+L 0x85FA acaba_de_golpear_a_la_derecha
+C 0x85FA golpeando a la derecha
+C 0x85FC su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x85FF los pasos
+C 0x8602 a cero
+C 0x8603 FFh, acaba de golpear una piedra
+L 0x8607 mira_arriba
+C 0x860C Prueba a seguir hacia donde miraba
+L 0x860F hacia_arriba
+C 0x860F encima: 0, paso; lo demas, no
+C 0x8612 ¿libre encima?
+L 0x8618 una_fila_menos
+C 0x8618 la fila del hombre en el mapa, de 0 a 77
+C 0x861B ¿arriba del todo?
+C 0x861F la fila del hombre en el mapa, de 0 a 77
+C 0x8622 a cero
+C 0x8623 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x8626 los pasos en la escalera
+L 0x862B mira_abajo
+C 0x862B la fila del hombre en el mapa, de 0 a 77
+C 0x862E ¿cerca del fondo?
+C 0x8637 Prueba a seguir hacia donde miraba
+L 0x863A hacia_abajo
+C 0x863A debajo: 0, paso; lo demas, no
+C 0x863D ¿libre debajo?
+C 0x863E Sin nada debajo
+C 0x8640 72 columnas: una fila del mapa
+L 0x8647 cae Sin nada debajo
+C 0x8647 la fila del hombre en el mapa, de 0 a 77
+C 0x864A ¿casi en el fondo?
+L 0x8651 una_fila_mas
+C 0x8652 la fila del hombre en el mapa, de 0 a 77
+C 0x8655 bajando
+C 0x8657 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x865A los pasos en la escalera
+L 0x865F si_no_puede Prueba a seguir hacia donde miraba
+C 0x865F su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x8662 ¿hacia arriba?
+L 0x866C prueba_abajo
+C 0x866C miraba hacia abajo?
+L 0x8676 prueba_a_la_izquierda
+C 0x8676 a la izquierda?
+L 0x8680 prueba_a_la_derecha
+C 0x8680 a la derecha?
+L 0x8688 no_se_mueve
+L 0x8689 mira_el_boton El espacio o el del mando: A, si esta apretado
+C 0x868E el boton de la palanca 1
+L 0x8696 rompe_la_piedra B y C, la fila y la columna
+C 0x8696 si
+C 0x8698 FFh, acaba de golpear una piedra
+C 0x869B el mapa, 72 por 78
+C 0x869E 72 columnas: una fila del mapa
+L 0x86A1 otra_fila
+L 0x86A9 que_hay_ahi
+L 0x86AB rompe_las_cuatro_esquinas
+C 0x86AD la fila del hombre en el mapa, de 0 a 77
+C 0x86B1 las dos de arriba
+C 0x86B4 72 columnas: una fila del mapa
+C 0x86B8 la fila del hombre en el mapa, de 0 a 77
+C 0x86BD y las dos de abajo
+L 0x86C3 rompe_un_caracter Le pone encima otro, de suelo
+C 0x86C4 no era piedra
+C 0x86C7 el primero de los cuatro de suelo
+C 0x86C9 la columna del hombre en el mapa, de 0 a 71
+C 0x86CE entre 2
+B 0x86D9 ===== LOS SONIDOS =====
+L 0x86D9 suena_andar
+C 0x86D9 1, que no suenen los pasos
+C 0x86DC ¿sin pasos?
+C 0x86DE La de la musica
+C 0x86E1 la voz A
+C 0x86E3 A, que voces
+C 0x86EB donde va la musica: voz A
+C 0x86EE donde va la musica: voz A
+C 0x86F1 HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x86F4 la de la musica, como estaba
+L 0x86F8 suena_la_escalera
+C 0x86F8 1, que no suenen los pasos
+C 0x86FB ¿sin pasos?
+C 0x86FD La de la musica
+C 0x8700 la voz A
+C 0x8702 A, que voces
+C 0x8705 1, tiene donde pisar
+C 0x8708 ¿pisa algo?
+C 0x8710 donde va la musica: voz A
+C 0x8713 donde va la musica: voz A
+C 0x8716 HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x8719 la de la musica, como estaba
+L 0x871D suena_el_resbalon
+C 0x871D La de la musica
+C 0x8720 la voz A
+C 0x8722 A, que voces
+C 0x8725 1, tiene donde pisar
+C 0x8728 ¿pisa algo?
+C 0x8730 donde va la musica: voz A
+C 0x8733 donde va la musica: voz A
+C 0x8736 HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x8739 la de la musica, como estaba
+L 0x873D suena_el_salto
+C 0x873D La de la musica
+C 0x8740 la voz A
+C 0x8742 A, que voces
+C 0x874A donde va la musica: voz A
+C 0x874D donde va la musica: voz A
+C 0x8750 HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x8753 la de la musica, como estaba
+L 0x8757 suena_caer
+C 0x875C donde va la musica: voz A
+C 0x875F donde va la musica: voz A
+C 0x8762 HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x8765 la de la musica, como estaba
+L 0x8769 guarda_la_envolvente La de la musica
+C 0x876E el periodo de la envolvente, guardado: parte fina
+C 0x8776 el periodo de la envolvente, guardado: parte gruesa
+C 0x877E la forma de la envolvente, guardada
+L 0x8782 recupera_la_envolvente
+C 0x8782 la forma de la envolvente, guardada
+C 0x8786 forma de la envolvente
+C 0x878B el periodo de la envolvente, guardado: parte gruesa
+C 0x878F periodo de la envolvente
+C 0x8794 el periodo de la envolvente, guardado: parte fina
+L 0x879E energia_y_salida
+C 0x879E la energia que le queda en este piso
+C 0x87A4 Cinco cifras, sin ceros a la izquierda quitados
+C 0x87A7 Piso, vueltas y hombres
+C 0x87AA la fila del hombre en el mapa, de 0 a 77
+C 0x87AD abajo del todo
+C 0x87B1 la columna del hombre en el mapa, de 0 a 71
+C 0x87B4 y a la derecha: ha llegado
+C 0x87B7 ha llegado
+C 0x87B9 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x87BD gasta_energia
+C 0x87BD la energia que le queda en este piso
+C 0x87C1 la energia que le queda en este piso
+C 0x87C8 muere
+C 0x87CA como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x87CE mira_las_palancas Los cursores o el mando
+L 0x87DB prepara_el_sonido Cuelga la interrupcion
+C 0x87E1 por donde va la voz A
+C 0x87E4 por donde va la voz A
+C 0x87EA por donde va la voz A
+C 0x87EB 256 bytes
+C 0x87ED el gancho de la interrupcion
+C 0x87F4 un JP
+C 0x8805 sin ruido
+C 0x880A A, el registro; E, el valor. Guarda una copia
+C 0x8811 A, el registro; E, el valor. Guarda una copia
+C 0x8815 A, el registro; E, el valor. Guarda una copia
+C 0x8819 A, el registro; E, el valor. Guarda una copia
+L 0x881E toca HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x8825 las voces que suenan, un bit cada una
+C 0x882B lo guarda en los de repuesto
+C 0x882D las voces que suenan, un bit cada una
+C 0x8831 ¿el ruido?
+L 0x883B abre_las_voces
+C 0x8843 que voces suenan, y cual lleva ruido
+C 0x884A por donde va la voz A
+L 0x884E otra_voz
+C 0x885A y lo recupera
+C 0x885B las voces que suenan, un bit cada una
+L 0x8860 sin_ruido
+L 0x8864 empieza_una_voz
+C 0x8864 por donde va
+L 0x8886 valores_de_principio
+C 0x888D la pila de las repeticiones
+C 0x8893 que suene ya
+C 0x8897 sin subir ni bajar
+C 0x889B lo que dura
+C 0x889F la forma de la envolvente
+C 0x88A4 ¿el ruido?
+C 0x88A7 en cuantas partes
+L 0x88AC calla A, que voces
+C 0x88B0 las que no estan apretadas, a cero
+C 0x88B1 las voces que suenan, un bit cada una
+C 0x88B4 las voces que suenan, un bit cada una
+C 0x88B5 las voces que suenan, un bit cada una
+C 0x88B7 ¿el ruido?
+C 0x88C1 A, el registro; E, el valor. Guarda una copia
+C 0x88C7 A, el registro; E, el valor. Guarda una copia
+C 0x88CD A, el registro; E, el valor. Guarda una copia
+L 0x88D2 calla_el_ruido
+C 0x88DC A, el registro; E, el valor. Guarda una copia
+L 0x88E1 que_voces_suenan
+C 0x88E1 las voces que suenan, un bit cada una
+L 0x88E5 interrupcion Las tres voces, una vez por cuadro
+C 0x88EC por donde va la voz A
+C 0x88F8 por donde va la voz B
+C 0x8904 por donde va la voz C
+L 0x890E una_voz
+C 0x890E las voces que suenan, un bit cada una
+C 0x8913 todavia dura
+L 0x891A siguiente_orden
+C 0x891A por donde va
+C 0x8923 el byte que toca de la musica
+C 0x8926 una nota
+C 0x892B el volumen
+C 0x8930 la envolvente
+C 0x8935 80h, silencio
+C 0x8938 cuanto dura
+C 0x893D 83h, sube o baja el tono
+C 0x8942 84h, el periodo de la envolvente
+C 0x8945 en cuantas partes
+C 0x894A 8Bh, empieza una repeticion
+C 0x894F 8Ch, acaba
+L 0x8955 pasa_de_orden
+L 0x8957 apunta_por_donde_va
+L 0x8963 se_acabo_la_voz
+C 0x8966 A, el registro; E, el valor. Guarda una copia
+C 0x896A ¿el ruido?
+L 0x896E quita_su_bit
+C 0x896E las que no estan apretadas, a cero
+C 0x896F las voces que suenan, un bit cada una
+C 0x8972 las voces que suenan, un bit cada una
+C 0x8973 las voces que suenan, un bit cada una
+L 0x8975 quita_el_ruido
+C 0x897F A, el registro; E, el valor. Guarda una copia
+L 0x8985 nota
+C 0x8985 lo que sube o baja el tono
+C 0x8988 A, de 0 a 95; HL, el tono
+C 0x898D A, el registro; E, el valor. Guarda una copia
+C 0x8992 A, el registro; E, el valor. Guarda una copia
+L 0x8995 cuanto_dura
+L 0x899B la_mitad
+C 0x899E entre 2
+L 0x89A2 apunta_lo_que_dura
+C 0x89A2 lo que le queda
+C 0x89A5 la forma de la envolvente
+C 0x89AA A, el registro; E, el valor. Guarda una copia
+L 0x89B9 silencio
+C 0x89BA ¿el ruido?
+C 0x89C2 A, el registro; E, el valor. Guarda una copia
+C 0x89C6 A, el registro; E, el valor. Guarda una copia
+L 0x89CC volumen
+C 0x89D0 A, el registro; E, el valor. Guarda una copia
+C 0x89D3 la orden siguiente
+L 0x89D6 duracion
+C 0x89D8 el byte que toca de la musica
+C 0x89DE la orden siguiente
+L 0x89E1 transporte
+C 0x89E3 el byte que toca de la musica
+C 0x89E9 la orden siguiente
+L 0x89EC periodo_de_la_envolvente
+C 0x89F3 A, el registro; E, el valor. Guarda una copia
+C 0x89FC A, el registro; E, el valor. Guarda una copia
+C 0x89FF la orden siguiente
+L 0x8A02 forma_de_la_envolvente
+C 0x8A0A A, el registro; E, el valor. Guarda una copia
+C 0x8A10 A, el registro; E, el valor. Guarda una copia
+C 0x8A13 la orden siguiente
+L 0x8A16 en_cuantas_partes
+C 0x8A18 el byte que toca de la musica
+C 0x8A1E la orden siguiente
+L 0x8A21 empieza_repeticion
+C 0x8A24 el byte que toca de la musica
+C 0x8A28 Por donde va y cuantas quedan, en su pila
+L 0x8A2C apunta_la_repeticion Por donde va y cuantas quedan, en su pila
+C 0x8A38 el sitio
+C 0x8A3C las veces
+L 0x8A47 acaba_repeticion
+C 0x8A4D cuantas quedan
+C 0x8A52 sin fin
+L 0x8A58 una_vez_mas
+C 0x8A5A vuelve al principio de la repeticion
+L 0x8A64 ya_no_repite
+C 0x8A64 tres bytes menos en la pila
+C 0x8A6D la orden siguiente
+L 0x8A70 tono_de_la_nota A, de 0 a 95; HL, el tono
+L 0x8A74 quita_octavas
+C 0x8A74 doce notas
+C 0x8A79 otra octava
+L 0x8A7C mira_la_tabla
+C 0x8A7C tonos
+C 0x8A87 los dos bytes del tono
+L 0x8A8E por_cada_octava La mitad
+C 0x8A98 La mitad
+L 0x8A9A redondea
+C 0x8A9A lo que se perdio al partir
+L 0x8A9F redondea_p1
+L 0x8AD9 escribe_en_el_PSG A, el registro; E, el valor. Guarda una copia
+C 0x8AE9 copia de los registros del sonido
+C 0x8AED copia de los registros del sonido
+L 0x8AF1 lee_la_copia_del_PSG
+C 0x8AF6 copia de los registros del sonido
+C 0x8AFA copia de los registros del sonido
+B 0x8AFE ===== LOS PERSEGUIDORES DEL PISO 4 =====
+L 0x8AFE mueve_a_un_perseguidor A, cual
+C 0x8B01 el primer bicho: columna, fila, hacia donde, si esta, su paso
+L 0x8B07 si_es_el_segundo
+C 0x8B0B el segundo bicho: columna, fila, hacia donde, si esta, su paso
+L 0x8B11 si_es_el_tercero
+C 0x8B13 el tercer bicho: columna, fila, hacia donde, si esta, su paso
+L 0x8B18 perseguidor
+C 0x8B18 el bicho: 1, esta
+C 0x8B1D el bicho: su columna
+C 0x8B20 el bicho: su fila
+C 0x8B23 Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x8B27 el bicho: hacia donde va
+C 0x8B2E a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x8B32 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x8B36 Compara las distancias de lado y de alto, y va por la mayor
+C 0x8B38 el bicho: hacia donde va
+L 0x8B42 iba_de_lado
+C 0x8B42 debajo: 0, paso; lo demas, no
+C 0x8B46 encima: 0, paso; lo demas, no
+C 0x8B4A Compara las distancias de lado y de alto, y va por la mayor
+C 0x8B4C el bicho: hacia donde va
+L 0x8B57 hacia_donde_esta_el_hombre Compara las distancias de lado y de alto, y va por la mayor
+C 0x8B57 la columna del hombre en el mapa, de 0 a 71
+C 0x8B5B la fila del hombre en el mapa, de 0 a 77
+C 0x8B5F el bicho: su columna
+C 0x8B66 el bicho: su fila
+L 0x8B70 esta_a_la_derecha
+C 0x8B70 el bicho: su fila
+C 0x8B76 el bicho: su columna
+C 0x8B7D el bicho: su fila
+L 0x8B88 a_la_derecha_y_abajo
+C 0x8B88 el bicho: su columna
+C 0x8B8F el bicho: su fila
+L 0x8B9C a_la_izquierda_y_abajo
+C 0x8B9C el bicho: su columna
+C 0x8BA1 el bicho: su fila
+L 0x8BAE a_la_izquierda_y_arriba
+C 0x8BAE el bicho: su columna
+C 0x8BB3 el bicho: su fila
+L 0x8BBE perseguidor_a_la_izquierda
+C 0x8BBE a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x8BC1 ¿libre a la izquierda?
+C 0x8BC5 en el borde?
+C 0x8BCB el bicho: hacia donde va
+C 0x8BCF el bicho: su columna
+L 0x8BD3 perseguidor_hacia_abajo
+C 0x8BD3 debajo: 0, paso; lo demas, no
+C 0x8BD6 ¿libre debajo?
+C 0x8BD9 el bicho: su fila
+C 0x8BDC el fondo
+C 0x8BE0 el bicho: hacia donde va
+C 0x8BE4 el bicho: su fila
+L 0x8BE8 perseguidor_a_la_derecha
+C 0x8BE8 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x8BEB ¿libre a la derecha?
+C 0x8BEE el bicho: su columna
+C 0x8BF1 el borde
+C 0x8BF5 el bicho: hacia donde va
+C 0x8BF9 el bicho: su columna
+L 0x8BFD perseguidor_hacia_arriba
+C 0x8BFD encima: 0, paso; lo demas, no
+C 0x8C00 ¿libre encima?
+C 0x8C03 el bicho: su fila
+C 0x8C09 el bicho: hacia donde va
+C 0x8C0D el bicho: su fila
+L 0x8C11 coloca_a_los_perseguidores
+C 0x8C11 perseguidores al empezar
+C 0x8C14 el primer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x8C1A 8 bytes
+C 0x8C1F el segundo bicho: columna, fila, hacia donde, si esta, su paso
+C 0x8C25 8 bytes
+C 0x8C2A el tercer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x8C30 8 bytes
+B 0x8C4B ===== LA PANTALLA Y EL MAPA =====
+L 0x8C4B borra_la_pantalla
+L 0x8C54 borra_el_primer_tercio
+C 0x8C58 un tercio de la pantalla
+C 0x8C5F los colores de los caracteres, tercio 1
+C 0x8C62 un tercio de la pantalla
+L 0x8C68 borra_el_segundo
+C 0x8C6C un tercio de la pantalla
+C 0x8C73 los colores de los caracteres, tercio 2
+C 0x8C76 un tercio de la pantalla
+L 0x8C7C borra_el_tercero
+C 0x8C7D en los dibujos de los caracteres, tercio 3
+C 0x8C80 un tercio de la pantalla
+C 0x8C87 los colores de los caracteres, tercio 3
+C 0x8C8A un tercio de la pantalla
+L 0x8C90 quita_los_sprites
+C 0x8C90 el dibujo del sprite 24
+L 0x8C95 otro_atributo
+C 0x8C95 fuera de la pantalla
+L 0x8C9F apaga_la_pantalla
+L 0x8CA7 enciende_la_pantalla
+L 0x8CAF mira_alrededor B y C, la fila y la columna: que hay en los cuatro lados y debajo
+C 0x8CAF el mapa, 72 por 78
+C 0x8CB2 72 columnas
+C 0x8CB5 una fila antes, para empezar a contar
+L 0x8CB9 busca_la_fila
+C 0x8CB9 fila a fila
+C 0x8CBC y la columna
+C 0x8CBD donde esta: se vuelve aqui para cada lado
+C 0x8CBE debajo
+C 0x8CC3 lo que tiene encima
+C 0x8CC8 a su derecha
+C 0x8CCD los pies
+C 0x8CD2 a su izquierda
+L 0x8CD7 encima
+C 0x8CD7 72 columnas: una fila del mapa
+L 0x8CDF mira_dos_caracteres_arriba
+C 0x8CDF los dos caracteres
+C 0x8CE2 de que clase
+C 0x8CE9 techo
+L 0x8CEB apunta_encima
+C 0x8CEB encima: 0, paso; lo demas, no
+L 0x8CEF por_encima_de_la_cabeza
+C 0x8CEF 72 columnas: una fila del mapa
+C 0x8CF7 D y E
+C 0x8CFD algo
+C 0x8CFF lo que tiene encima. No lo lee nadie
+L 0x8D03 nada_encima
+C 0x8D03 nada
+C 0x8D05 lo que tiene encima. No lo lee nadie
+L 0x8D09 a_su_derecha
+C 0x8D09 el hombre ocupa dos columnas
+C 0x8D0B los dos caracteres de al lado
+C 0x8D0C 72 columnas: una fila del mapa
+C 0x8D11 D y E
+C 0x8D14 aire o escalera
+C 0x8D18 piedra
+C 0x8D1C un muro
+L 0x8D1E apunta_la_derecha
+C 0x8D1E a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x8D22 paso_a_la_derecha
+L 0x8D25 piedra_a_la_derecha
+L 0x8D29 debajo
+C 0x8D29 72 columnas: una fila del mapa
+C 0x8D2C dos filas mas abajo
+C 0x8D31 D y E
+C 0x8D34 1, solo aire
+C 0x8D37 2, escalera
+C 0x8D3A suelo
+L 0x8D3C suelo_firme
+C 0x8D3C debajo: 0, paso; lo demas, no
+C 0x8D3F si
+L 0x8D41 tiene_donde_pisar
+C 0x8D41 1, tiene donde pisar
+L 0x8D45 a_su_izquierda
+C 0x8D46 los dos caracteres de al lado
+C 0x8D47 72 columnas: una fila del mapa
+C 0x8D4C D y E
+C 0x8D53 piedra
+C 0x8D57 un muro
+L 0x8D59 apunta_la_izquierda
+C 0x8D59 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x8D5D paso_a_la_izquierda
+L 0x8D60 piedra_a_la_izquierda
+L 0x8D64 junta_dos_caracteres D y E
+C 0x8D65 la clase del primero
+C 0x8D6A la del segundo
+C 0x8D6E juntas
+L 0x8D70 que_clase_de_caracter Menos de 3Ah, aire; hasta 42h, escalera; hasta 52h, piedra que se rompe; de ahi en adelante, muro
+L 0x8D79 si_es_piedra
+C 0x8D79 ¿piedra o muro?
+L 0x8D80 si_es_muro
+L 0x8D87 es_muro
+L 0x8D8A multiplica H por E
+C 0x8D8D ocho bits
+L 0x8D8F otro_bit
+C 0x8D8F por 2
+L 0x8D93 otro_bit_p1
+L 0x8DAD suma_puntos HL, y los pinta
+C 0x8DAF los puntos
+C 0x8DB4 los puntos
+C 0x8DBA Cinco cifras, sin ceros a la izquierda quitados
+L 0x8DBE pinta_un_numero Cinco cifras, sin ceros a la izquierda quitados
+C 0x8DC2 Restando
+C 0x8DC8 Restando
+C 0x8DCE Restando
+C 0x8DD4 Restando
+C 0x8DDA Restando
+L 0x8DE0 una_cifra Restando
+L 0x8DE2 otra_resta
+C 0x8DE2 cuantas veces cabe
+C 0x8DE8 la que sobra
+C 0x8DEB la letra cero
+C 0x8DED de numero a letra
+L 0x8DF4 pinta_el_marcador Piso, vueltas y hombres
+C 0x8DF4 cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x8DF7 cual de los cuatro
+C 0x8DF9 de numero a cifra
+C 0x8DFB el dibujo del sprite 20
+C 0x8E01 cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x8E0B de numero a cifra
+C 0x8E0D el dibujo del sprite 16
+C 0x8E16 el dibujo del sprite 16
+C 0x8E19 de numero a cifra
+C 0x8E1E el dibujo del sprite 14
+C 0x8E21 los hombres que le quedan
+L 0x8E27 otro_hombre
+C 0x8E27 cuatro sitios
+L 0x8E34 decenas
+C 0x8E37 diez menos
+L 0x8E41 pinta_un_hombre
+L 0x8E4B hueco
+B 0x9052 ===== EL PISO DEL AGUA =====
+L 0x9052 lo_lleva_una_balsa
+C 0x9052 lo que le queda de salto
+C 0x9055 ¿esta saltando?
+C 0x9057 la fila del hombre en el mapa, de 0 a 77
+C 0x905B la columna del hombre en el mapa, de 0 a 71
+C 0x905F Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x9062 a cero
+C 0x9063 1, ya lo lleva una balsa
+C 0x9066 quince balsas
+C 0x9068 las quince balsas, 32 bytes cada una
+L 0x906B mira_otra_balsa
+C 0x9074 un renglon de la pantalla
+C 0x9077 32 bytes cada una
+L 0x907C esta_encima
+C 0x907C 1, ya lo lleva una balsa
+C 0x907F ¿ya lo ha llevado otra?
+C 0x9081 su columna
+C 0x9084 la columna del hombre en el mapa, de 0 a 71
+C 0x9089 cuatro casillas de ancho
+C 0x908C su fila
+C 0x908F la fila del hombre en el mapa, de 0 a 77
+C 0x9094 y de alto
+C 0x9097 si
+C 0x9099 1, ya lo lleva una balsa
+C 0x909C hacia donde va
+L 0x90AC lo_lleva_arriba
+C 0x90AC la fila del hombre en el mapa, de 0 a 77
+C 0x90AF ¿arriba del todo?
+C 0x90B3 la fila del hombre en el mapa, de 0 a 77
+L 0x90B7 lo_lleva_abajo
+C 0x90B7 la fila del hombre en el mapa, de 0 a 77
+C 0x90BA ¿en el fondo?
+C 0x90BE la fila del hombre en el mapa, de 0 a 77
+L 0x90C2 lo_lleva_a_la_izquierda
+C 0x90C2 la columna del hombre en el mapa, de 0 a 71
+C 0x90C5 ¿en el borde izquierdo?
+C 0x90C9 la columna del hombre en el mapa, de 0 a 71
+L 0x90CD lo_lleva_a_la_derecha
+C 0x90CD la columna del hombre en el mapa, de 0 a 71
+C 0x90D0 ¿en el borde derecho?
+C 0x90D4 la columna del hombre en el mapa, de 0 a 71
+L 0x90D8 se_ahoga Si alguno de sus cuatro caracteres es agua
+C 0x90D8 arriba a la izquierda
+C 0x90DC arriba a la derecha
+C 0x90DF una fila mas abajo
+L 0x90EB es_agua
+C 0x90EC los del agua, de 0Dh a 1Bh
+C 0x90F2 muere
+C 0x90F4 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x90F8 salto Una casilla por vez hacia donde mira, si no hay muro
+C 0x90F8 lo que le queda de salto
+C 0x90FB ¿esta saltando?
+C 0x90FD su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x9100 ¿hacia arriba?
+L 0x9110 salta_arriba
+C 0x9110 encima: 0, paso; lo demas, no
+C 0x9113 ¿libre encima?
+C 0x9115 la fila del hombre en el mapa, de 0 a 77
+C 0x9118 ¿arriba del todo?
+C 0x911D la fila del hombre en el mapa, de 0 a 77
+L 0x9122 salta_abajo
+C 0x9122 debajo: 0, paso; lo demas, no
+C 0x9125 ¿libre debajo?
+C 0x9127 la fila del hombre en el mapa, de 0 a 77
+C 0x912A ¿en el fondo?
+C 0x912F la fila del hombre en el mapa, de 0 a 77
+L 0x9134 salta_a_la_izquierda
+C 0x9134 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9137 ¿libre a la izquierda?
+C 0x9139 la columna del hombre en el mapa, de 0 a 71
+C 0x913C ¿en el borde izquierdo?
+C 0x9141 la columna del hombre en el mapa, de 0 a 71
+L 0x9146 salta_a_la_derecha
+C 0x9146 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9149 ¿libre a la derecha?
+C 0x914B la columna del hombre en el mapa, de 0 a 71
+C 0x914E ¿en el borde derecho?
+C 0x9153 la columna del hombre en el mapa, de 0 a 71
+L 0x9158 no_puede_saltar
+L 0x915C pinta_el_mapa 24 por 24 caracteres, desde la esquina
+C 0x915C la fila del mapa donde empieza la pantalla
+C 0x9160 72 por fila
+C 0x9162 H por E
+C 0x9165 el mapa, 72 por 78
+C 0x9168 la fila
+C 0x9169 la columna del mapa donde empieza la pantalla
+C 0x916F y la columna
+L 0x9175 otra_fila_de_la_pantalla
+C 0x917B 24 caracteres
+C 0x9180 72 columnas: una fila del mapa
+C 0x9183 la fila siguiente
+C 0x9184 un renglon de la pantalla
+L 0x918E monta_el_mapa De 12 por 13 piezas, de 6 por 6 caracteres
+C 0x918E cuantos pisos ha pasado; los dos bits de abajo dicen cual de los cuatro
+C 0x9191 cual de los cuatro
+C 0x9194 156 piezas cada plano
+C 0x9196 H por E
+C 0x91A0 el mapa, 72 por 78
+C 0x91A3 trece filas de piezas
+L 0x91A5 otra_fila_de_piezas
+C 0x91A6 doce piezas
+L 0x91A8 otra_pieza
+C 0x91AA que pieza
+C 0x91AE 36 caracteres
+C 0x91B0 H por E
+L 0x91BA otra_fila_de_la_pieza
+C 0x91BA seis filas
+C 0x91BE seis caracteres
+C 0x91C0 y a la fila de debajo
+L 0x91E7 lo_tocan_los_bichos
+C 0x91E7 el primer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x91ED el primero
+C 0x91F0 el segundo bicho: columna, fila, hacia donde, si esta, su paso
+C 0x91F6 el segundo
+C 0x91F9 el tercer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x91FF y el tercero
+C 0x9202 Da vueltas hasta que acaba la musica
+L 0x9206 lo_toca_este
+C 0x9206 su columna
+C 0x9209 la columna del hombre en el mapa, de 0 a 71
+C 0x920E a una casilla o encima
+C 0x9211 su fila
+C 0x9214 la fila del hombre en el mapa, de 0 a 77
+C 0x921C esta?
+C 0x9221 muere
+C 0x9223 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x9227 muere Da vueltas hasta que acaba la musica
+C 0x9227 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+C 0x922A ¿ha muerto?
+C 0x922D el dibujo del sprite 26
+C 0x9230 fuera de la pantalla
+C 0x9235 el dibujo del sprite 26
+C 0x9238 fuera de la pantalla
+C 0x923D el dibujo del sprite 27
+C 0x9240 fuera de la pantalla
+C 0x9245 a cero
+C 0x9246 lo que le queda de salto
+C 0x924C muriendo
+C 0x924E su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+L 0x9251 otra_vuelta
+C 0x9252 cual de los dos pasos
+C 0x9258 cual de los dos pasos
+L 0x925E espera_otro_poco
+C 0x9263 y centra la pantalla en el
+L 0x926F toca_la_musica_de_morir
+C 0x926F las tres voces
+C 0x9271 A, que voces
+C 0x9277 donde va la musica: voz A
+C 0x927A donde va la musica: voz A
+C 0x927F HL, DE y BC, las voces; A, cuales, un bit cada una
+B 0x9282 ===== EL PISO DEL HIELO =====
+L 0x9282 mueve_en_el_hielo
+C 0x9285 HL, y los pinta
+C 0x9288 empieza en 50
+C 0x928A que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x9290 Si alguno de sus cuatro caracteres es la punta
+C 0x9293 1, tiene donde pisar
+C 0x9296 ¿pisa algo?
+C 0x929A Los cursores o el mando
+C 0x92A0 cual de los dos pasos
+C 0x92A6 cual de los dos pasos
+L 0x92BB sigue_resbalando
+C 0x92BB sigue sin querer
+L 0x92C1 va_a_la_izquierda
+C 0x92C1 lo que le queda de resbalar a la derecha
+C 0x92C4 ¿resbala a la derecha?
+C 0x92C7 sigue sin querer
+L 0x92CD echa_a_andar_a_la_izquierda
+C 0x92CD a la izquierda
+C 0x92CF su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x92D2 que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x92D5 lo que le queda de resbalar a la izquierda
+C 0x92D8 cinco casillas de resbalon
+C 0x92DA lo que le queda de resbalar a la izquierda
+L 0x92DF va_a_la_derecha
+C 0x92DF lo que le queda de resbalar a la izquierda
+C 0x92E2 ¿resbala a la izquierda?
+C 0x92E5 sigue sin querer
+L 0x92EB echa_a_andar_a_la_derecha
+C 0x92EB a la derecha
+C 0x92ED su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x92F0 que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x92F3 empieza en 5
+C 0x92F5 lo que le queda de resbalar a la derecha
+L 0x92FA sube_por_la_cadena
+C 0x92FA encima: 0, paso; lo demas, no
+C 0x92FD ¿libre encima?
+C 0x9300 sigue sin querer
+L 0x9305 una_fila_arriba
+C 0x9305 a cero
+C 0x9306 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x9309 la fila del hombre en el mapa, de 0 a 77
+C 0x930C ¿arriba del todo?
+C 0x9310 la fila del hombre en el mapa, de 0 a 77
+L 0x9313 deja_de_resbalar
+C 0x9313 a cero
+C 0x9314 lo que le queda de resbalar a la izquierda
+C 0x9317 lo que le queda de resbalar a la derecha
+C 0x931A su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x931D que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x9320 los pasos en la escalera
+L 0x9324 baja_por_la_cadena
+C 0x9324 debajo: 0, paso; lo demas, no
+C 0x9327 ¿libre debajo?
+C 0x932A sigue sin querer
+L 0x932F cae_en_el_hielo
+C 0x932F bajando
+C 0x9331 su postura: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 y 5 golpea, 7 muere
+C 0x9334 la fila del hombre en el mapa, de 0 a 77
+C 0x9338 la fila del hombre en el mapa, de 0 a 77
+L 0x933D resbala
+C 0x933D lo que le queda de resbalar a la izquierda
+C 0x9340 ¿resbala a la izquierda?
+C 0x9343 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9346 ¿libre a la izquierda?
+C 0x9349 lo que le queda de resbalar a la izquierda
+C 0x934D la columna del hombre en el mapa, de 0 a 71
+C 0x9351 la columna del hombre en el mapa, de 0 a 71
+L 0x9356 resbala_a_la_derecha
+C 0x9356 lo que le queda de resbalar a la derecha
+C 0x9359 ¿resbala a la derecha?
+C 0x935C a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x935F ¿libre a la derecha?
+C 0x9362 lo que le queda de resbalar a la derecha
+C 0x9365 la columna del hombre en el mapa, de 0 a 71
+C 0x9369 la columna del hombre en el mapa, de 0 a 71
+L 0x936C suena_segun_ande
+C 0x936C que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+C 0x936F ¿quieto en el hielo?
+L 0x9377 se_para
+C 0x9377 a cero
+C 0x9378 que dibujos lleva el hombre: segun el piso; 50, quieto en el hielo
+L 0x937C gasta_el_resbalon
+C 0x937C lo que le queda de resbalar a la izquierda
+C 0x937F ¿resbala a la izquierda?
+C 0x9383 lo que le queda de resbalar a la izquierda
+L 0x9386 gasta_el_otro
+C 0x9386 lo que le queda de resbalar a la derecha
+C 0x9389 ¿resbala a la derecha?
+C 0x938C lo que le queda de resbalar a la derecha
+L 0x9390 le_da_un_carambano Si alguno de sus cuatro caracteres es la punta
+C 0x9390 la columna del hombre en el mapa, de 0 a 71
+C 0x9394 la fila del hombre en el mapa, de 0 a 77
+C 0x9398 B y C, la fila y la columna: que hay en los cuatro lados y debajo
+C 0x939C una punta
+C 0x93A6 una fila mas abajo, una columna menos
+L 0x93B4 muere_del_golpe
+C 0x93B4 muere
+C 0x93B6 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x93BA mira_alrededor_2 Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x93BA si
+C 0x93BC 1, tiene donde pisar
+C 0x93BF el mapa, 72 por 78
+C 0x93C2 72 columnas: una fila del mapa
+L 0x93C9 busca_la_fila_2
+C 0x93CE encima
+C 0x93D3 a la derecha
+C 0x93D8 a la izquierda
+C 0x93DD debajo
+L 0x93E2 junta_dos_2
+C 0x93E3 la clase del primero
+C 0x93E8 la del segundo
+L 0x93EE que_clase_2 Menos de 43h, paso; lo demas, no
+C 0x93F0 ¿piedra o muro?
+L 0x93F7 no_hay_paso
+L 0x93FA a_su_derecha_2
+C 0x93FA el hombre ocupa dos columnas
+C 0x93FC los dos caracteres de al lado
+C 0x93FD 72 columnas: una fila del mapa
+C 0x9402 de que clase son
+C 0x9405 hay paso
+C 0x9409 un muro
+L 0x940B apunta_la_derecha_2
+C 0x940B a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x940F paso_a_la_derecha_2
+L 0x9412 a_su_izquierda_2
+C 0x9413 los dos caracteres de al lado
+C 0x9414 72 columnas: una fila del mapa
+C 0x9419 de que clase son
+C 0x9420 un muro
+L 0x9422 apunta_la_izquierda_2
+C 0x9422 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x9426 paso_a_la_izquierda_2
+L 0x9429 debajo_2
+C 0x9429 72 columnas: una fila del mapa
+C 0x942C dos filas mas abajo
+C 0x9431 de que clase son
+C 0x943C suelo
+L 0x943E apunta_debajo_2
+C 0x943E debajo: 0, paso; lo demas, no
+L 0x9442 paso_debajo_2
+L 0x9445 otra_cosa_debajo
+L 0x9449 encima_2
+C 0x9449 72 columnas: una fila del mapa
+C 0x944D una fila mas arriba
+C 0x9452 de que clase son
+C 0x945D techo
+L 0x945F apunta_encima_2
+C 0x945F encima: 0, paso; lo demas, no
+L 0x9463 paso_encima_2
+L 0x9466 otra_cosa_encima
+B 0x946A ===== LAS BALSAS =====
+L 0x946A mueve_las_balsas Las borra todas, las mueve y las vuelve a poner; y al hombre con la suya
+C 0x946A quince
+C 0x946C las quince balsas, 32 bytes cada una
+L 0x946F borra_y_mueve_otra
+C 0x9474 quita la que se ve
+C 0x9479 la mueve
+C 0x947D un renglon de la pantalla
+C 0x9480 32 bytes cada una
+C 0x9486 las quince balsas, 32 bytes cada una
+L 0x9489 guarda_el_agua_de_otra
+C 0x9492 un renglon de la pantalla
+C 0x949B las quince balsas, 32 bytes cada una
+L 0x949E pinta_otra
+C 0x94A3 De 4 por 4
+C 0x94A7 un renglon de la pantalla
+L 0x94B2 mueve_una_balsa
+C 0x94B2 En los cruces y en los bordes, la balsa desaparece
+C 0x94B5 esta?
+C 0x94B9 En un cruce cercano al hombre pero fuera de la vista
+C 0x94BC la balsa: 1, esta
+C 0x94C1 la balsa: su fila
+C 0x94C4 la balsa: su columna
+C 0x94CA hacia donde va
+L 0x94D8 balsa_arriba
+C 0x94D8 encima: 0, paso; lo demas, no
+C 0x94DB ¿libre encima?
+C 0x94DE la balsa: su fila
+L 0x94E2 balsa_a_la_derecha
+C 0x94E2 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x94E5 ¿libre a la derecha?
+C 0x94E8 la balsa: su columna
+L 0x94EC balsa_abajo
+C 0x94EC debajo: 0, paso; lo demas, no
+C 0x94EF ¿libre debajo?
+C 0x94F2 la balsa: su fila
+L 0x94F6 balsa_a_la_izquierda
+C 0x94F6 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x94F9 ¿libre a la izquierda?
+C 0x94FC la balsa: su columna
+L 0x9500 llega_a_un_cruce En los cruces y en los bordes, la balsa desaparece
+C 0x9500 22
+C 0x9502 cruces del agua
+L 0x9505 otro_cruce
+C 0x950E cuatro bytes cada cruce
+L 0x9513 esta_en_ese_cruce
+C 0x9515 la balsa: su columna
+C 0x951A la balsa: su columna
+C 0x9522 la balsa: su fila
+C 0x9527 la balsa: su fila
+C 0x952E la balsa: su fila
+C 0x9534 la balsa: su columna
+L 0x9538 quita_la_balsa
+C 0x9538 la balsa: 1, esta
+L 0x953D sale_otra_balsa En un cruce cercano al hombre pero fuera de la vista
+C 0x953D las balsas que toca cambiar
+C 0x9540 a ratos no sale ninguna
+C 0x9543 por que cruce del agua va
+C 0x9547 los 22
+C 0x954B a cero
+L 0x954C cruce_siguiente
+C 0x954C por que cruce del agua va
+C 0x954F por cuatro
+C 0x9553 cruces del agua
+C 0x955B la balsa: su fila
+C 0x955E la fila del hombre en el mapa, de 0 a 77
+C 0x9564 En un cruce cercano al hombre pero fuera de la vista
+C 0x956D En un cruce cercano al hombre pero fuera de la vista
+L 0x956F y_la_columna
+C 0x9571 la balsa: su columna
+C 0x9574 la columna del hombre en el mapa, de 0 a 71
+C 0x957A En un cruce cercano al hombre pero fuera de la vista
+C 0x9585 En un cruce cercano al hombre pero fuera de la vista
+L 0x9587 por_donde_sale
+C 0x9587 la balsa: 1, esta
+C 0x958C cual de las dos listas de direcciones usan las balsas
+C 0x958F ¿que lista?
+C 0x9590 Un bit por cada direccion
+L 0x9593 caminos_cerrados Un bit por cada direccion
+C 0x9593 paso
+C 0x9594 encima: 0, paso; lo demas, no
+C 0x9597 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x959A a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x959D debajo: 0, paso; lo demas, no
+C 0x95A1 hacia arriba
+C 0x95A6 techo
+C 0x95A8 encima: 0, paso; lo demas, no
+L 0x95AC abajo_cerrado
+C 0x95AC hacia abajo
+C 0x95B1 suelo
+C 0x95B3 debajo: 0, paso; lo demas, no
+L 0x95B7 izquierda_cerrada
+C 0x95B7 a la izquierda
+C 0x95BC un muro
+C 0x95BE a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x95C2 derecha_cerrada
+C 0x95C2 a la derecha
+C 0x95C7 un muro
+C 0x95C9 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x95CD elige_al_azar
+C 0x95CD Con el registro R, dos veces
+C 0x95D0 una posibilidad de cuatro para cada lado
+L 0x95E0 sale_hacia_arriba
+C 0x95E0 encima: 0, paso; lo demas, no
+C 0x95E3 ¿libre encima?
+C 0x95E6 la balsa: hacia donde va: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+L 0x95EB sale_hacia_abajo
+C 0x95EB debajo: 0, paso; lo demas, no
+C 0x95EE ¿libre debajo?
+C 0x95F1 la balsa: hacia donde va: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+L 0x95F6 sale_a_la_izquierda
+C 0x95F6 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x95F9 ¿libre a la izquierda?
+C 0x95FC la balsa: hacia donde va: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+L 0x9601 sale_a_la_derecha
+C 0x9601 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9604 ¿libre a la derecha?
+C 0x9607 la balsa: hacia donde va: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+L 0x960C devuelve_el_agua Lo que habia debajo de la balsa
+C 0x960C la balsa: 1, esta
+C 0x9611 la balsa: su fila
+C 0x9614 la balsa: su columna
+C 0x9617 donde esta en el mapa
+C 0x961F lo que tapa se guarda a partir de su noveno byte
+C 0x9624 una fila de la balsa
+C 0x9627 una fila de la balsa
+C 0x962A una fila de la balsa
+C 0x962D una fila de la balsa
+L 0x9631 cuatro_caracteres
+L 0x9633 uno_mas
+C 0x9639 la fila siguiente
+L 0x963E guarda_lo_de_debajo
+C 0x963E la balsa: 1, esta
+C 0x9643 la balsa: su fila
+C 0x9646 la balsa: su columna
+C 0x9649 Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x9656 una fila de la balsa
+C 0x9659 una fila de la balsa
+C 0x965C una fila de la balsa
+C 0x965F una fila de la balsa
+L 0x9663 cuatro_de_ida
+L 0x9665 otro_de_ida
+C 0x9667 uno a uno
+L 0x9670 pinta_la_balsa De 4 por 4
+C 0x9670 la balsa: 1, esta
+C 0x9675 la balsa: su fila
+C 0x9678 la balsa: su columna
+C 0x967B Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x967E la balsa: hacia donde va: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x9681 de lado o de arriba abajo
+C 0x9685 la tumbada
+C 0x9687 sus cuatro caracteres
+C 0x9690 sus cuatro caracteres
+C 0x9696 sus cuatro caracteres
+C 0x969C sus cuatro caracteres
+L 0x96A0 fila_de_la_balsa
+C 0x96A0 el mismo par de caracteres, dos veces
+C 0x96A2 la otra mitad
+C 0x96A4 y otra vez la primera
+L 0x96AB la_otra_balsa
+C 0x96AD sus cuatro caracteres
+C 0x96B0 la fila siguiente
+C 0x96B4 sus cuatro caracteres
+C 0x96BA sus cuatro caracteres
+C 0x96BE sus cuatro caracteres
+L 0x96C2 fila_de_la_otra
+L 0x96C5 otro_caracter_de_la_otra
+C 0x96C7 cuatro caracteres seguidos
+L 0x9724 mira_alrededor_de_la_balsa
+C 0x9724 el mapa, 72 por 78
+C 0x9727 72 columnas: una fila del mapa
+L 0x972E busca_la_fila_3
+C 0x9733 encima
+C 0x9738 a la derecha
+C 0x973D a la izquierda
+C 0x9742 debajo
+L 0x9747 clase_de_uno
+L 0x974D clase_3
+C 0x974F ¿piedra o muro?
+L 0x9756 no_hay_paso_3
+L 0x9759 derecha_de_la_balsa
+C 0x9759 la balsa mide cuatro
+L 0x975B cuatro_mas_alla
+C 0x975C cuatro columnas
+C 0x975F de que clase es
+C 0x9766 un muro
+L 0x9768 apunta_la_derecha_3
+C 0x9768 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x976C paso_a_la_derecha_3
+L 0x976F izquierda_de_la_balsa
+C 0x9770 lo que hay a un lado
+C 0x9771 de que clase es
+C 0x9778 un muro
+L 0x977A apunta_la_izquierda_3
+C 0x977A a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+L 0x977E paso_a_la_izquierda_3
+L 0x9781 debajo_de_la_balsa
+C 0x9781 cuatro filas mas abajo
+C 0x9786 de que clase es
+C 0x9791 suelo
+L 0x9793 apunta_debajo_3
+C 0x9793 debajo: 0, paso; lo demas, no
+L 0x9797 paso_debajo_3
+L 0x979A otra_cosa_debajo_3
+L 0x979E encima_de_la_balsa
+C 0x979E dos filas
+C 0x97A5 de que clase es
+C 0x97B0 techo
+L 0x97B2 apunta_encima_3
+C 0x97B2 encima: 0, paso; lo demas, no
+L 0x97B6 paso_encima_3
+L 0x97B9 otra_cosa_encima_3
+L 0x97BD busca_los_carambanos Apunta donde esta cada punta del mapa
+C 0x97BD los carambanos: fila, columna y paso
+C 0x97C1 el mapa, 72 por 78
+C 0x97C4 78 filas
+L 0x97C8 otra_fila_del_mapa
+C 0x97CC la fila siguiente
+L 0x97D1 mira_la_fila
+L 0x97D5 mira_la_fila_p1
+C 0x97D6 una punta
+C 0x97DA o la otra
+L 0x97DE siguiente_caracter
+L 0x97E3 apunta_el_carambano
+C 0x97E3 su fila
+C 0x97E6 su columna
+C 0x97E9 quieto
+L 0x97F5 azar Con el registro R, dos veces
+C 0x97F6 el refresco de la memoria, que no para de correr
+C 0x97F8 por 2
+B 0x97FF ===== LOS CUATRO PISOS =====
+L 0x97FF piso_1_las_escaleras
+C 0x97FF la dificultad: lo que corren los bichos y lo que caen los carambanos. No la sube nadie: siempre es cero
+C 0x9805 cuanto mas dificil, menos espera
+C 0x980E HL vueltas
+C 0x9811 y centra la pantalla en el
+C 0x9814 24 por 24 caracteres, desde la esquina
+C 0x9819 A, cual. Si se sale de la vista, deja de estar
+C 0x981E A, cual. Si se sale de la vista, deja de estar
+C 0x9823 A, cual. Si se sale de la vista, deja de estar
+C 0x9826 lo que falta para mover al primer bicho, o los carambanos
+C 0x982A lo que falta para mover al primer bicho, o los carambanos
+C 0x982F el primer bicho: hacia donde va
+C 0x9832 ¿va a la izquierda?
+L 0x983A bicho_rapido
+C 0x983A empieza en 1
+L 0x983C mueve_al_primer_bicho
+C 0x983C lo que falta para mover al primer bicho, o los carambanos
+C 0x983F el primer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x9843 Cae si no tiene suelo; si lo tiene, anda hasta que choca
+L 0x9846 el_segundo_bicho
+C 0x9846 lo que falta para mover al segundo
+C 0x984A lo que falta para mover al segundo
+C 0x984F el segundo bicho: hacia donde va
+C 0x9852 ¿va a la izquierda?
+L 0x985A segundo_rapido
+C 0x985A empieza en 1
+L 0x985C mueve_al_segundo_bicho
+C 0x985C lo que falta para mover al segundo
+C 0x985F el segundo bicho: columna, fila, hacia donde, si esta, su paso
+C 0x9863 Cae si no tiene suelo; si lo tiene, anda hasta que choca
+L 0x9866 el_tercer_bicho
+C 0x9866 lo que falta para mover al tercero
+C 0x986A lo que falta para mover al tercero
+C 0x986F el tercer bicho: hacia donde va
+C 0x9872 ¿va a la izquierda?
+L 0x987A tercero_rapido
+C 0x987A empieza en 1
+L 0x987C mueve_al_tercer_bicho
+C 0x987C lo que falta para mover al tercero
+C 0x987F el tercer bicho: columna, fila, hacia donde, si esta, su paso
+C 0x9883 Cae si no tiene suelo; si lo tiene, anda hasta que choca
+L 0x9886 mueve_al_hombre_1
+C 0x9886 lo que falta para mover al hombre
+C 0x988A lo que falta para mover al hombre
+C 0x988F empieza en 2
+C 0x9891 lo que falta para mover al hombre
+C 0x9894 la fila del hombre en el mapa, de 0 a 77
+C 0x9898 la columna del hombre en el mapa, de 0 a 71
+C 0x989C B y C, la fila y la columna: que hay en los cuatro lados y debajo
+C 0x989F HL, donde esta en el mapa
+L 0x98A2 acaba_la_vuelta_1
+C 0x98A2 ¿alguno de los tres?
+C 0x98A5 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+C 0x98A8 ¿ha muerto?
+C 0x98AA un hombre menos
+C 0x98AE al siguiente
+L 0x98B4 piso_2_el_agua
+C 0x98B4 empieza en 2
+C 0x98B6 lo que falta para mover las balsas, o la lava
+C 0x98B9 cual de las cuatro posturas del agua
+C 0x98BC Con el registro R, dos veces
+C 0x98BF un tercio de las veces cada pareja
+C 0x98C7 tapones
+C 0x98CA Dos, al azar entre tres parejas de sitios de la segunda isla
+L 0x98CC pareja_2
+C 0x98CF Dos, al azar entre tres parejas de sitios de la segunda isla
+L 0x98D1 pareja_3
+L 0x98D4 pon_los_tapones Dos, al azar entre tres parejas de sitios de la segunda isla
+C 0x98D5 Cuatro caracteres de ladrillo, del 53h al 56h: por ahi no se pasa
+C 0x98DB Cuatro caracteres de ladrillo, del 53h al 56h: por ahi no se pasa
+L 0x98DE vuelta_del_piso_2
+C 0x98DE lo que le queda de salto
+C 0x98E1 ¿esta saltando?
+C 0x98E4 El espacio o el del mando: A, si esta apretado
+C 0x98ED nueve vueltas de salto: cuatro o cinco casillas
+L 0x98EF sigue_el_salto
+C 0x98F0 lo que le queda de salto
+L 0x98F3 mueve_al_hombre_2
+C 0x98F3 lo que falta para mover al hombre
+C 0x98F7 lo que falta para mover al hombre
+C 0x98FC empieza en 2
+C 0x98FE lo que falta para mover al hombre
+C 0x9901 lo que le queda de salto
+C 0x9904 ¿esta saltando?
+C 0x9907 los cuatro lados
+C 0x990A Una casilla por vez hacia donde mira, si no hay muro
+L 0x990F andando_en_el_agua
+C 0x990F los cuatro lados
+C 0x9912 HL, donde esta en el mapa
+L 0x9915 acaba_la_vuelta_2
+C 0x9915 los cuatro lados
+C 0x9918 lo que le queda de salto
+C 0x991B ¿esta saltando?
+C 0x991C Si alguno de sus cuatro caracteres es agua
+C 0x991F Y cada cinco veces, las balsas
+C 0x9922 y centra la pantalla en el
+C 0x9925 24 por 24 caracteres, desde la esquina
+C 0x9928 ¿alguno de los tres?
+C 0x992B como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+C 0x992E ¿ha muerto?
+C 0x9930 un hombre menos
+C 0x9933 ¿ha llegado a la salida?
+C 0x9935 al siguiente
+L 0x993B pon_un_tapon Cuatro caracteres de ladrillo, del 53h al 56h: por ahi no se pasa
+C 0x993B la fila
+C 0x993D la columna
+C 0x993E el mapa, 72 por 78
+C 0x9941 72 columnas: una fila del mapa
+L 0x9944 busca_la_fila_4
+C 0x9948 un ladrillo
+C 0x994D una fila mas abajo, una columna menos
+L 0x9957 mira_donde_esta
+C 0x9957 la fila del hombre en el mapa, de 0 a 77
+C 0x995B la columna del hombre en el mapa, de 0 a 71
+C 0x995F Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+L 0x996E piso_3_el_hielo
+C 0x996E Apunta donde esta cada punta del mapa
+L 0x9971 vuelta_del_piso_3
+C 0x9974 HL vueltas
+C 0x9977 y centra la pantalla en el
+C 0x997A 24 por 24 caracteres, desde la esquina
+C 0x997D lo que falta para mover al primer bicho, o los carambanos
+C 0x9981 lo que falta para mover al primer bicho, o los carambanos
+C 0x9986 empieza en 1
+C 0x9988 lo que falta para mover al primer bicho, o los carambanos
+L 0x998F mueve_al_hombre_3
+C 0x998F lo que falta para mover al hombre
+C 0x9993 lo que falta para mover al hombre
+C 0x9998 empieza en 2
+C 0x999A lo que falta para mover al hombre
+L 0x99A0 acaba_la_vuelta_3
+C 0x99A0 Si alguno de sus cuatro caracteres es la punta
+C 0x99A3 ¿alguno de los tres?
+C 0x99A6 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+C 0x99A9 ¿ha muerto?
+C 0x99AB un hombre menos
+C 0x99AF al siguiente
+L 0x99B4 piso_4_la_lava
+C 0x99B7 a cero
+C 0x99B8 lo que le queda de salto
+C 0x99BB por donde va la lava
+C 0x99BF lo que espera la lava arriba del todo
+C 0x99C2 lo que falta para mover las balsas, o la lava
+L 0x99C5 vuelta_del_piso_4
+C 0x99C8 HL vueltas
+C 0x99CB y centra la pantalla en el
+C 0x99CE 24 por 24 caracteres, desde la esquina
+C 0x99D3 A, cual
+C 0x99D7 A, cual
+C 0x99DC A, cual
+C 0x99DF lo que le queda de salto
+C 0x99E2 ¿esta saltando?
+C 0x99E5 El espacio o el del mando: A, si esta apretado
+C 0x99EE diez vueltas de salto: cinco casillas
+L 0x99F0 sigue_el_salto_4
+C 0x99F1 lo que le queda de salto
+L 0x99F4 perseguidor_1
+C 0x99F4 lo que falta para mover al primer bicho, o los carambanos
+C 0x99F8 lo que falta para mover al primer bicho, o los carambanos
+C 0x99FD empieza en 3
+C 0x99FF lo que falta para mover al primer bicho, o los carambanos
+C 0x9A04 A, cual
+L 0x9A07 perseguidor_2
+C 0x9A07 lo que falta para mover al segundo
+C 0x9A0B lo que falta para mover al segundo
+C 0x9A10 empieza en 4
+C 0x9A12 lo que falta para mover al segundo
+C 0x9A17 A, cual
+L 0x9A1A perseguidor_3
+C 0x9A1A lo que falta para mover al tercero
+C 0x9A1E lo que falta para mover al tercero
+C 0x9A23 empieza en 2
+C 0x9A25 lo que falta para mover al tercero
+C 0x9A2A A, cual
+L 0x9A2D mueve_al_hombre_4
+C 0x9A2D lo que falta para mover al hombre
+C 0x9A31 lo que falta para mover al hombre
+C 0x9A36 empieza en 2
+C 0x9A38 lo que falta para mover al hombre
+C 0x9A3B la fila del hombre en el mapa, de 0 a 77
+C 0x9A3F la columna del hombre en el mapa, de 0 a 71
+C 0x9A43 Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x9A46 lo que le queda de salto
+C 0x9A49 ¿esta saltando?
+C 0x9A4C HL, donde esta en el mapa
+L 0x9A51 saltando_en_la_lava
+C 0x9A51 Una casilla por vez hacia donde mira, si no hay muro
+L 0x9A54 acaba_la_vuelta_4
+C 0x9A57 la columna del hombre en el mapa, de 0 a 71
+C 0x9A5B la fila del hombre en el mapa, de 0 a 77
+C 0x9A5F Lo mismo que 8CAF, sin escaleras: para el agua y la lava
+C 0x9A62 lo que le queda de salto
+C 0x9A65 ¿esta saltando?
+C 0x9A67 Si toca lava y no esta saltando
+C 0x9A6E como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+C 0x9A71 ¿ha muerto?
+C 0x9A73 un hombre menos
+C 0x9A77 al siguiente
+L 0x9A7D se_quema Si toca lava y no esta saltando
+C 0x9A7D los cuatro caracteres que ocupa
+C 0x9A84 una fila mas abajo, una columna menos
+L 0x9A8C es_lava
+C 0x9A8D los de la lava, de 1Dh a 20h
+C 0x9A95 muere
+C 0x9A97 como va el piso: 0, sigue; 1, muere; FFh, ha llegado
+L 0x9A9B no_es_lava
+L 0x9A9C pinta_a_un_bicho A, cual. Si se sale de la vista, deja de estar
+C 0x9AA4 el dibujo del sprite 26
+C 0x9AA7 el tercer bicho: columna, fila, hacia donde, si esta, su paso
+L 0x9AAD pinta_al_segundo
+C 0x9AAD el dibujo del sprite 26
+C 0x9AB0 el segundo bicho: columna, fila, hacia donde, si esta, su paso
+L 0x9AB6 pinta_al_tercero
+C 0x9AB6 el dibujo del sprite 27
+C 0x9AB9 el primer bicho: columna, fila, hacia donde, si esta, su paso
+L 0x9ABD si_se_ve
+C 0x9ABD el bicho: 1, esta
+C 0x9AC4 el bicho: su columna
+C 0x9AC9 la columna del mapa donde empieza la pantalla
+C 0x9AD5 el bicho: su fila
+C 0x9ADA la fila del mapa donde empieza la pantalla
+C 0x9AE7 la fila del mapa donde empieza la pantalla
+C 0x9AEB el bicho: su fila
+C 0x9AEF por ocho: de caracteres a puntos
+C 0x9AF9 la columna del mapa donde empieza la pantalla
+C 0x9AFD el bicho: su columna
+C 0x9B01 por ocho: de caracteres a puntos
+C 0x9B0B el bicho: su paso
+L 0x9B1D se_ha_salido
+C 0x9B1D fuera de la pantalla
+C 0x9B22 el bicho: 1, esta
+L 0x9B27 mueve_a_un_bicho Cae si no tiene suelo; si lo tiene, anda hasta que choca
+C 0x9B27 el bicho: su paso
+C 0x9B2D el bicho: su paso
+C 0x9B30 el bicho: 1, esta
+C 0x9B34 Por arriba de la pantalla, en una columna al azar donde quepa
+C 0x9B36 el bicho: su fila
+C 0x9B39 el bicho: su columna
+C 0x9B3C B y C, la fila y la columna: que hay en los cuatro lados y debajo
+C 0x9B3F debajo: 0, paso; lo demas, no
+C 0x9B42 ¿libre debajo?
+C 0x9B45 1, tiene donde pisar
+C 0x9B48 ¿pisa algo?
+L 0x9B4B bicho_cae
+C 0x9B4B el bicho: su fila
+C 0x9B4E el bicho: hacia donde va
+L 0x9B53 bicho_con_suelo
+C 0x9B53 el bicho: hacia donde va
+L 0x9B5C bicho_a_la_derecha
+C 0x9B5C a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9B5F ¿libre a la derecha?
+C 0x9B62 el bicho: su columna
+C 0x9B65 el bicho: hacia donde va
+L 0x9B6B bicho_cambia
+C 0x9B6B a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9B6E ¿libre a la izquierda?
+L 0x9B72 bicho_a_la_izquierda
+C 0x9B72 a la izquierda: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9B75 ¿libre a la izquierda?
+C 0x9B78 el bicho: su columna
+C 0x9B7B el bicho: hacia donde va
+L 0x9B81 bicho_cambia_2
+C 0x9B81 a la derecha: 0, paso; 1, piedra que se rompe; FFh, muro
+C 0x9B84 ¿libre a la derecha?
+L 0x9B88 sale_un_bicho Por arriba de la pantalla, en una columna al azar donde quepa
+C 0x9B88 la columna del mapa donde empieza la pantalla
+C 0x9B8C la fila del mapa donde empieza la pantalla
+C 0x9B8F ¿esta arriba del todo?
+C 0x9B92 doce intentos
+L 0x9B94 prueba_otra_columna
+C 0x9B97 ¿72?
+L 0x9B9E otra_al_azar
+C 0x9B9F Con el registro R, dos veces
+C 0x9BA2 entre 2
+L 0x9BA9 cabe_ahi
+C 0x9BAF 72 columnas: una fila del mapa
+L 0x9BB2 busca_la_fila_5
+C 0x9BB2 fila a fila
+C 0x9BBD algo solido
+C 0x9BC2 ¿piedra o muro?
+C 0x9BC5 una fila mas abajo, una columna menos
+C 0x9BCA ¿piedra o muro?
+C 0x9BCF ¿piedra o muro?
+C 0x9BD2 Con el registro R, dos veces
+L 0x9BDB nace
+C 0x9BDB el bicho: su columna
+C 0x9BDE el bicho: su fila
+C 0x9BE1 el bicho: si esta
+C 0x9BE4 el bicho: 1, esta
+L 0x9BE9 hacia_abajo_o_izquierda
+L 0x9BED mueve_el_agua Y cada cinco veces, las balsas
+C 0x9BED lo que falta para mover las balsas, o la lava
+C 0x9BF3 lo que falta para mover las balsas, o la lava
+C 0x9BF6 las vueltas completas a los cuatro pisos. Solo la mira el agua
+C 0x9BFC H por E
+C 0x9C05 HL vueltas
+L 0x9C09 toca_mover_las_balsas
+C 0x9C09 Las borra todas, las mueve y las vuelve a poner; y al hombre con la suya
+C 0x9C0C empieza en 5
+C 0x9C0E lo que falta para mover las balsas, o la lava
+C 0x9C11 cual de las cuatro posturas del agua
+C 0x9C19 a cero
+L 0x9C1A otra_postura_del_agua
+C 0x9C1A cual de las cuatro posturas del agua
+C 0x9C1D las balsas que toca cambiar
+C 0x9C21 las balsas que toca cambiar
+C 0x9C26 En los tres tercios
+C 0x9C28 a cero
+C 0x9C29 las balsas que toca cambiar
+C 0x9C2C cual de las dos listas de direcciones usan las balsas
+C 0x9C32 cual de las dos listas de direcciones usan las balsas
+L 0x9C35 cambia_los_dibujos_del_agua En los tres tercios
+C 0x9C35 cual de las cuatro posturas del agua
+C 0x9C3B H por E
+C 0x9C3E agua en movimiento
+B 0x9E62 ===== LOS CARAMBANOS =====
+L 0x9E62 mueve_los_carambanos
+C 0x9E62 los carambanos: fila, columna y paso
+C 0x9E66 158
+L 0x9E68 otro_carambano
+C 0x9E6C tres bytes cada uno
+L 0x9E76 un_carambano
+C 0x9E76 su fila
+C 0x9E7B H por E
+C 0x9E7E su columna
+C 0x9E84 el mapa, 72 por 78
+C 0x9E88 su paso
+C 0x9E8C Al azar, mas a menudo cuanto mayor es la dificultad
+C 0x9E8E ya se ha soltado
+C 0x9E96 entre 4
+L 0x9E9C cambia_la_punta
+L 0x9E9E punta_larga
+L 0x9EA2 empieza_a_temblar Al azar, mas a menudo cuanto mayor es la dificultad
+C 0x9EA2 la dificultad: lo que corren los bichos y lo que caen los carambanos. No la sube nadie: siempre es cero
+C 0x9EA9 H por E
+C 0x9EAD Con el registro R, dos veces
+L 0x9EB8 cae_el_carambano
+C 0x9EBB lo que ha caido
+C 0x9EBE 72 columnas: una fila del mapa
+L 0x9EC4 busca_la_fila_6
+C 0x9EC4 fila a fila
+C 0x9ECE siete filas
+C 0x9ED6 la punta, una fila mas abajo
+L 0x9EDB borra_lo_de_antes
+L 0x9EE4 se_rompe_en_el_suelo
+C 0x9EE4 los trozos
+L 0x9EEB vuelve_a_empezar
+C 0x9EEC y la de encima
+B 0x9EF9 ===== LA LAVA =====
+L 0x9EF9 mueve_la_lava
+C 0x9EF9 lo que falta para mover las balsas, o la lava
+C 0x9EFD lo que falta para mover las balsas, o la lava
+L 0x9F03 sube_o_baja
+C 0x9F03 empieza en 2
+C 0x9F05 lo que falta para mover las balsas, o la lava
+C 0x9F0B por donde va la lava
+C 0x9F0E veintiocho pasos hacia dentro
+C 0x9F14 por donde va la lava
+C 0x9F1C por donde va la lava
+C 0x9F22 por donde va la lava
+C 0x9F28 por donde va la lava
+L 0x9F2F lava_por_la_izquierda
+C 0x9F34 cada paso, una columna mas adentro
+L 0x9F3C columna_de_lava
+C 0x9F3C 72 columnas: una fila del mapa
+C 0x9F3F por donde va la lava
+C 0x9F42 entre 2
+L 0x9F47 lava_impar
+C 0x9F47 la lava, dos caracteres por fila
+L 0x9F50 columna_par
+L 0x9F52 lava_par
+C 0x9F52 la otra mitad del dibujo
+L 0x9F5B lava_por_la_derecha
+C 0x9F5E por el otro lado
+L 0x9F69 lava_por_abajo
+L 0x9F6E busca_la_fila_7
+C 0x9F6E 72 columnas: una fila del mapa
+L 0x9F77 otra_pareja
+C 0x9F77 por donde va la lava
+C 0x9F7A entre 2
+L 0x9F81 pareja_impar
+L 0x9F83 pon_la_pareja
+C 0x9F85 la otra mitad
+L 0x9F8C lava_por_arriba
+L 0x9F91 busca_la_fila_8
+C 0x9F91 72 columnas: una fila del mapa
+L 0x9F9C otra_pareja_2
+C 0x9F9C por donde va la lava
+C 0x9F9F entre 2
+L 0x9FA6 pareja_impar_2
+L 0x9FA8 pon_la_pareja_2
+C 0x9FAA la otra mitad
+L 0x9FB1 espera_arriba
+C 0x9FB1 lo que espera la lava arriba del todo
+C 0x9FB4 ¿ya ha esperado?
+C 0x9FB9 lo que espera la lava arriba del todo
+L 0x9FBD se_retira
+C 0x9FBD por donde va la lava
+C 0x9FC1 por donde va la lava
+C 0x9FC6 lo que espera la lava arriba del todo
+C 0x9FC9 por donde va la lava
+C 0x9FCC ¿se ha retirado?
+C 0x9FD2 Por los cuatro lados
+C 0x9FD5 Con el registro R, dos veces
+C 0x9FD8 una vez de cada cincuenta, vuelve enseguida
+C 0x9FDD a cero
+C 0x9FDE por donde va la lava
+L 0x9FE2 recupera_el_paso
+L 0x9FE3 borra_la_lava Por los cuatro lados
+C 0x9FE3 por donde iba
+C 0x9FEA por donde iba, para cada lado
+L 0x9FF9 otra_vez_desde_el_principio
+C 0x9FF9 a cero
+C 0x9FFA por donde va la lava
+L 0x9FFE borra_por_la_izquierda
+C 0xA008 72 columnas: una fila del mapa
+L 0xA00B seis_filas
+L 0xA00E fila_de_suelo
+C 0xA014 seis filas
+L 0xA018 borra_por_la_derecha
+C 0xA024 72 columnas: una fila del mapa
+L 0xA029 borra_por_abajo
+L 0xA02E otra_fila_7
+C 0xA037 una fila mas arriba y seis columnas atras
+L 0xA03C seis_de_suelo
+L 0xA03F otro_de_suelo
+L 0xA046 borra_por_arriba
+L 0xA04B otra_fila_8
+C 0xA054 una vez por columna retirada
